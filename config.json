@@ -6,6 +6,7 @@
   "odds_min": 1.75,
   "odds_max": 4.00,
   "min_matches": 8,
+  "min_books": 4,
   "bankroll": 1000,
   "kelly_fraction": 0.25,
   "max_stake_pct": 2.0,
