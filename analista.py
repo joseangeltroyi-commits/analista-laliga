@@ -114,7 +114,9 @@ def ratings(st, cfg):
         n = d["hn"] + d["an"]
         k = n / (n + 6)
         out[t] = {"ah": 1 + (ah - 1) * k, "dh": 1 + (dh - 1) * k,
-                  "aa": 1 + (aa - 1) * k, "da": 1 + (da - 1) * k}
+                  "aa": 1 + (aa - 1) * k, "da": 1 + (da - 1) * k,
+                  "gf_h": d["hf"], "ga_h": d["ha"], "n_h": d["hn"],
+                  "gf_a": d["af"], "ga_a": d["aa"], "n_a": d["an"]}
     return {"lh": lh, "la": la, "teams": out}
 
 def matrix(lh, la):
@@ -314,13 +316,13 @@ def analyze_event(ev, r, cfg):
             "lg": (r["lh"], r["la"]), "hh": hh, "aa": aa, "bets": bets}
 
 def justif(a, b):
-    hn = max(a["hh"]["hn"], 1)
-    an = max(a["aa"]["an"], 1)
+    hn = max(a["hh"]["n_h"], 1)
+    an = max(a["aa"]["n_a"], 1)
     rows = []
     rows.append("Casa: %.2f a favor / %.2f en contra en %d partidos"
-                % (a["hh"]["hf"] / hn, a["hh"]["ha"] / hn, a["hh"]["hn"]))
+                % (a["hh"]["gf_h"] / hn, a["hh"]["ga_h"] / hn, a["hh"]["n_h"]))
     rows.append("Fuera: %.2f a favor / %.2f en contra en %d partidos"
-                % (a["aa"]["af"] / an, a["aa"]["aa"] / an, a["aa"]["an"]))
+                % (a["aa"]["gf_a"] / an, a["aa"]["ga_a"] / an, a["aa"]["n_a"]))
     rows.append("Media de la liga: %.2f / %.2f" % (a["lg"][0], a["lg"][1]))
     rows.append("Goles esperados del modelo: %.2f - %.2f" % (a["lh"], a["la"]))
     rows.append("Probabilidad modelo %d%% contra mercado %d%%"
