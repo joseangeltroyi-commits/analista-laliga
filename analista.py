@@ -157,6 +157,27 @@ def ah_win_push(m, L, home=True):
     n = len(parts)
     return w / n, p / n
 
+def totals_win_push(m, L, over=True):
+    w = 0.0
+    p = 0.0
+    parts = split_line(L)
+    for l in parts:
+        for i in range(N + 1):
+            for j in range(N + 1):
+                t = i + j
+                if over:
+                    if t > l:
+                        w += m[i][j]
+                    elif abs(t - l) <= 1e-9:
+                        p += m[i][j]
+                else:
+                    if t < l:
+                        w += m[i][j]
+                    elif abs(t - l) <= 1e-9:
+                        p += m[i][j]
+    n = len(parts)
+    return w / n, p / n
+
 def collect(ev):
     lines = {}
     for bm in ev.get("bookmakers", []):
@@ -187,6 +208,8 @@ def candidates(m, mh, ev, cfg, lines):
 
     def add(key, label, nm, pt, prices, model):
         if not prices:
+            return
+        if len(prices) < cfg["min_books"]:
             return
         o = med(prices)
         if o < cfg["odds_min"] or o > cfg["odds_max"]:
@@ -223,15 +246,11 @@ def candidates(m, mh, ev, cfg, lines):
         if pt is None:
             continue
         if mk == "totals" and nm in ("Over", "Under"):
-            under = 0.0
-            for i in range(N + 1):
-                for j in range(N + 1):
-                    if i + j <= int(pt):
-                        under += m[i][j]
+            w, p = totals_win_push(m, pt, nm == "Over")
             if nm == "Over":
-                add("totals", "Mas de " + str(pt), nm, pt, pr, 1 - under)
+                add("totals", "Mas de " + str(pt), nm, pt, pr, w + p / med(pr))
             else:
-                add("totals", "Menos de " + str(pt), nm, pt, pr, under)
+                add("totals", "Menos de " + str(pt), nm, pt, pr, w + p / med(pr))
         if mk == "spreads" and nm in ("Home", "Away"):
             w, p = ah_win_push(m, pt, nm == "Home")
             who = hh if nm == "Home" else aa
@@ -270,17 +289,13 @@ def candidates(m, mh, ev, cfg, lines):
                 continue
             if nm not in ("Over", "Under"):
                 continue
-            under = 0.0
-            for i in range(N + 1):
-                for j in range(N + 1):
-                    if i + j <= int(pt):
-                        under += mh[i][j]
+            w, p = totals_win_push(mh, pt, nm == "Over")
             if nm == "Over":
                 add("totals_h1", "Mas de " + str(pt) + " al descanso",
-                    nm, pt, pr, 1 - under)
+                    nm, pt, pr, w + p / med(pr))
             else:
                 add("totals_h1", "Menos de " + str(pt) + " al descanso",
-                    nm, pt, pr, under)
+                    nm, pt, pr, w + p / med(pr))
     return out
 
 def analyze_event(ev, r, cfg):
@@ -327,10 +342,7 @@ def justif(a, b):
     rows.append("Goles esperados del modelo: %.2f - %.2f" % (a["lh"], a["la"]))
     rows.append("Probabilidad modelo %d%% contra mercado %d%%"
                 % (b["model"] * 100, b["fair"] * 100))
-    tail = "Cuotas de %d casas" % b["books"]
-    if b["books"] < 4:
-        tail += " (pocas, menos fiable)"
-    rows.append(tail)
+    rows.append("Cuotas de %d casas" % b["books"])
     return "\n".join(rows)
 
 def run_scan(cfg, st):
