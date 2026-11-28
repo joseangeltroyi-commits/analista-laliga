@@ -1,7 +1,7 @@
 {
   "league": "soccer_spain_la_liga",
   "region": "eu",
-  "market": "h2h,spreads,totals,btts,draw_no_bet,correct_score,h2h_h1,totals_h1,btts_h1",
+  "market": "h2h,spreads,totals,btts,draw_no_bet",
   "edge_min": 0.05,
   "odds_min": 1.75,
   "odds_max": 4.00,
